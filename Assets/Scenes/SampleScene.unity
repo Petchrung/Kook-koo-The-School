@@ -487040,7 +487040,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: cf66afc8a42b21c48828870500bef36f, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.754
+      value: -0.066
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: cf66afc8a42b21c48828870500bef36f, type: 3}
       propertyPath: m_LocalPosition.y
@@ -487048,7 +487048,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: cf66afc8a42b21c48828870500bef36f, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.366
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: cf66afc8a42b21c48828870500bef36f, type: 3}
       propertyPath: m_LocalRotation.w
@@ -807717,6 +807717,8 @@ GameObject:
   - component: {fileID: 1826089719}
   - component: {fileID: 1826089718}
   - component: {fileID: 1826089717}
+  - component: {fileID: 1826089726}
+  - component: {fileID: 1826089727}
   m_Layer: 0
   m_Name: Ghost
   m_TagString: Untagged
@@ -807754,7 +807756,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1826089712}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e849826017f732648a4c40c43f05939b, type: 3}
   m_Name: 
@@ -807770,7 +807772,7 @@ NavMeshAgent:
   m_GameObject: {fileID: 1826089712}
   m_Enabled: 1
   m_AgentTypeID: 0
-  m_Radius: 0.5
+  m_Radius: 0.3
   m_Speed: 3.5
   m_Acceleration: 8
   avoidancePriority: 50
@@ -807779,7 +807781,7 @@ NavMeshAgent:
   m_AutoTraverseOffMeshLink: 1
   m_AutoBraking: 1
   m_AutoRepath: 1
-  m_Height: 2
+  m_Height: 1.8
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
@@ -807792,7 +807794,7 @@ Transform:
   m_GameObject: {fileID: 1826089712}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -2.093}
+  m_LocalPosition: {x: -0.066, y: 0.278, z: -2.093}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -807806,7 +807808,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1826089712}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e849826017f732648a4c40c43f05939b, type: 3}
   m_Name: 
@@ -807820,7 +807822,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1826089712}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 29a4556d3df07d14f9c77fc32eb460f2, type: 3}
   m_Name: 
@@ -807836,12 +807838,12 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1826089712}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8542d42e2f52a754290ddc5e013345ed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GhostCatch
-  catchDistance: 1.3
+  catchDistance: 1.33
   onPlayerCaught:
     m_PersistentCalls:
       m_Calls: []
@@ -807852,7 +807854,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1826089712}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b9634482c74942c439610d7511fba6c8, type: 3}
   m_Name: 
@@ -807872,7 +807874,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1826089712}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ff3c52f4b64dfca459da2679ab15c6a8, type: 3}
   m_Name: 
@@ -807886,7 +807888,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1826089712}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 347108167ee83324e9af57671c09d433, type: 3}
   m_Name: 
@@ -807900,7 +807902,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1826089712}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 378d3735fbac08243a99304baf96332d, type: 3}
   m_Name: 
@@ -807919,7 +807921,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1826089712}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: db46800381ee9e240ac33ae87e4e3d95, type: 3}
   m_Name: 
@@ -807933,7 +807935,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1826089712}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d29894768621f9545ad97fd1c358531e, type: 3}
   m_Name: 
@@ -807945,6 +807947,48 @@ MonoBehaviour:
   sightLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &1826089726
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1826089712}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 252659552b07a194f8c8b8ac8b5cb2d8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GhostAI
+  detectionRange: 15
+  loseRange: 20
+  catchDistance: 1.5
+  moveSpeed: 4
+  damage: 1
+  attackCooldown: 1.5
+  animator: {fileID: 1375849152}
+  runParameter: IsRunning
+--- !u!95 &1826089727
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1826089712}
+  m_Enabled: 1
+  m_Avatar: {fileID: 9000000, guid: 1feaff03e7f5e8b4c95c49880dc854b6, type: 3}
+  m_Controller: {fileID: 9100000, guid: 1aeb7b42555195449ae173e52c397506, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &1826092818
 PrefabInstance:
   m_ObjectHideFlags: 0
