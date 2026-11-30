@@ -1,16 +1,14 @@
 ﻿
 using UnityEngine;
+using System.Collections.Generic;
 
 public class RandomItemSpawner : MonoBehaviour
 {
-    [Header("Items to Spawn")]
+    [Header("Item Prefabs")]
     public GameObject[] itemPrefabs;
 
-    [Header("Spawn Locations")]
+    [Header("Spawn Points")]
     public Transform[] spawnPoints;
-
-    [Header("Settings")]
-    public int maxSpawnCount = 5;
 
     void Start()
     {
@@ -19,31 +17,40 @@ public class RandomItemSpawner : MonoBehaviour
 
     void SpawnItems()
     {
-        if (itemPrefabs.Length == 0 || spawnPoints.Length == 0)
+        if (itemPrefabs.Length == 0 ||
+            spawnPoints.Length == 0)
         {
-            Debug.LogWarning("Please assign items and spawn points!");
+            Debug.LogWarning("กรุณาใส่ Prefab และ Spawn Points");
             return;
         }
 
-        int count = Mathf.Min(maxSpawnCount, spawnPoints.Length);
-
-        // สุ่มตำแหน่งเกิด
-        for (int i = 0; i < count; i++)
+        if (spawnPoints.Length < itemPrefabs.Length)
         {
-            int randomPoint = Random.Range(i, spawnPoints.Length);
+            Debug.LogWarning("จุดเกิดไม่เพียงพอ!");
+            return;
+        }
 
-            Transform temp = spawnPoints[i];
-            spawnPoints[i] = spawnPoints[randomPoint];
-            spawnPoints[randomPoint] = temp;
+        List<Transform> availablePoints =
+            new List<Transform>(spawnPoints);
 
-            // สุ่มไอเทม
-            int randomItem = Random.Range(0, itemPrefabs.Length);
+        for (int i = 0; i < itemPrefabs.Length; i++)
+        {
+            int randomPoint = Random.Range(
+                0,
+                availablePoints.Count
+            );
+
+            Transform point = availablePoints[randomPoint];
+
+            availablePoints.RemoveAt(randomPoint);
 
             Instantiate(
-                itemPrefabs[randomItem],
-                spawnPoints[i].position,
-                spawnPoints[i].rotation
+                itemPrefabs[i],
+                point.position,
+                point.rotation
             );
         }
+
+        Debug.Log("สุ่มเกิดไอเทมครบทุกชนิดแล้ว!");
     }
 }
