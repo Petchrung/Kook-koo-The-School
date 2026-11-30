@@ -7,6 +7,9 @@ public class PlayerHealth : MonoBehaviour
     public int maxHealth = 3;
     public int currentHealth = 3;
 
+    [Header("JumpScare Settings")]
+    public JumpScare jumpScare;
+
     private bool isDead = false;
 
     void Start()
@@ -39,7 +42,13 @@ public class PlayerHealth : MonoBehaviour
 
         Debug.Log("GAME OVER");
 
-        // เพิ่มใหม่: ปิด Skill Check ทันทีเมื่อผู้เล่นตาย
+        // เรียก Jumpscare เมื่อเลือดหมด
+        if (jumpScare != null)
+        {
+            jumpScare.PlayJumpScare();
+        }
+
+        // ปิด Skill Check
         if (SkillCheckManager.Instance != null)
         {
             SkillCheckManager.Instance.CancelForGameOver();

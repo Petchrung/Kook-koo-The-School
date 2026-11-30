@@ -12,32 +12,28 @@ public class JumpScare : MonoBehaviour
     void Start()
     {
         JumpScareimg.SetActive(false);
-        Debug.Log("JumpScare Ready");
     }
 
-    private void OnTriggerEnter(Collider other)
+    public void PlayJumpScare()
     {
-        if (other.CompareTag("Player") && !isPlayed)
+        if (isPlayed) return;
+
+        isPlayed = true;
+
+        JumpScareimg.SetActive(true);
+
+        if (audioSource != null)
         {
-            isPlayed = true;
-
-            JumpScareimg.SetActive(true);
-
-            if (audioSource != null)
-                audioSource.Play();
-
-            StartCoroutine(DisableImg());
+            audioSource.Play();
         }
+
+        StartCoroutine(DisableImg());
     }
 
     IEnumerator DisableImg()
     {
-        Debug.Log("Start Timer");
-
         yield return new WaitForSecondsRealtime(2f);
 
         JumpScareimg.SetActive(false);
-
-        Debug.Log("Image Hidden");
     }
 }
