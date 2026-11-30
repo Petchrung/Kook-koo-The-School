@@ -3,6 +3,16 @@ using UnityEngine;
 
 public class ItemPickup : MonoBehaviour
 {
+    public enum QuestItemType
+    {
+        None,
+        ShamanCard,
+        Key
+    }
+
+    [Header("Quest Item")]
+    public QuestItemType itemType = QuestItemType.None;
+
     [Header("Pickup Settings")]
     public float holdDuration = 1.5f;
     public KeyCode pickupKey = KeyCode.E;
@@ -13,9 +23,13 @@ public class ItemPickup : MonoBehaviour
 
     private bool playerNearby = false;
     private float holdTimer = 0f;
+    private bool isCollected = false;
 
     void Update()
     {
+        if (isCollected)
+            return;
+
         if (!playerNearby)
         {
             holdTimer = 0f;
@@ -56,21 +70,56 @@ public class ItemPickup : MonoBehaviour
 
     void PickUpItem()
     {
-        if (ItemPickupUI.Instance != null)
+        if (isCollected)
+            return;
+
+        isCollected = true;
+
+        // อัปเดต Quest Manager
+        if (QuestManager.Instance != null)
         {
-            ItemPickupUI.Instance.ShowMessage("ได้รับไอเทมแล้ว!");
+            switch (itemType)
+            {
+                case QuestItemType.ShamanCard:
+                    QuestManager.Instance.ReportItemCollected(
+                        "ShamanCard"
+                    );
+                    break;
+
+                case QuestItemType.Key:
+                    QuestManager.Instance.ReportItemCollected(
+                        "Key"
+                    );
+                    break;
+            }
+        }
+        else
+        {
+            Debug.LogWarning(
+                "ItemPickup: QuestManager not found!"
+            );
         }
 
+        // แจ้งเตือนเมื่อเก็บสำเร็จ
+        if (ItemPickupUI.Instance != null)
+        {
+            ItemPickupUI.Instance.ShowMessage(
+                "ได้รับไอเทมแล้ว!"
+            );
+        }
+
+        Debug.Log("Item Collected: " + itemType);
+
+        // ลบไอเทมออกจาก Scene
         Destroy(gameObject);
     }
 
     void OnGUI()
     {
-        if (!playerNearby)
+        if (!playerNearby || isCollected)
             return;
 
         GUIStyle textStyle = new GUIStyle();
-
         textStyle.fontSize = 22;
         textStyle.fontStyle = FontStyle.Bold;
         textStyle.normal.textColor = Color.white;
@@ -88,7 +137,7 @@ public class ItemPickup : MonoBehaviour
         );
 
         float progress = Mathf.Clamp01(
-            holdTimer / holdDuration
+            holdTimer / Mathf.Max(0.01f, holdDuration)
         );
 
         float x = Screen.width / 2 - barWidth / 2;

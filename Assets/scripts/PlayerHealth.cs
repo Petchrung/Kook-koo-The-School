@@ -32,9 +32,18 @@ public class PlayerHealth : MonoBehaviour
 
     void Die()
     {
+        if (isDead)
+            return;
+
         isDead = true;
 
         Debug.Log("GAME OVER");
+
+        // เพิ่มใหม่: ปิด Skill Check ทันทีเมื่อผู้เล่นตาย
+        if (SkillCheckManager.Instance != null)
+        {
+            SkillCheckManager.Instance.CancelForGameOver();
+        }
 
         // หยุดระบบเดินและวิ่ง
         TestPlayerMovement movement =
