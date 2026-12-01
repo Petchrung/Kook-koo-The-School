@@ -29,6 +29,13 @@ public class GhostAI : MonoBehaviour
     [SerializeField] private SkillCheckManager skillCheckManager;
     [SerializeField] private float escapeSafeTime = 3f;
 
+    [Header("Chase Music")]
+    [SerializeField] private AudioSource chaseMusic;
+    [SerializeField] private float fadeSpeed = 1.5f;
+    [SerializeField] private float maxMusicVolume = 0.7f;
+    [SerializeField] private float musicStartDistance = 20f;
+    [SerializeField] private float musicFullVolumeDistance = 3f;
+
     private NavMeshAgent agent;
     private Transform player;
     private PlayerHealth playerHealth;
@@ -38,7 +45,6 @@ public class GhostAI : MonoBehaviour
 
     private float nextAttackTime = 0f;
     private float safeUntil = 0f;
-
     private float nextWanderTime = 0f;
 
     void Start()
@@ -48,6 +54,7 @@ public class GhostAI : MonoBehaviour
         if (animator == null)
             animator = GetComponentInChildren<Animator>();
 
+        // ค้นหาผู้เล่น
         GameObject playerObject =
             GameObject.FindGameObjectWithTag("Player");
 
@@ -55,6 +62,10 @@ public class GhostAI : MonoBehaviour
         {
             player = playerObject.transform;
             playerHealth = playerObject.GetComponent<PlayerHealth>();
+        }
+        else
+        {
+            Debug.LogWarning("GhostAI: ไม่พบ Player!");
         }
 
         if (agent != null)
@@ -72,11 +83,36 @@ public class GhostAI : MonoBehaviour
             Debug.LogWarning("GhostAI: SkillCheckManager not found.");
         }
 
+        // ค้นหา AudioSource อัตโนมัติ
+        if (chaseMusic == null)
+        {
+            chaseMusic = GetComponent<AudioSource>();
+
+            if (chaseMusic == null)
+                chaseMusic = GetComponentInChildren<AudioSource>(true);
+        }
+
+        // ตั้งค่าเพลง
+        if (chaseMusic != null)
+        {
+            chaseMusic.loop = true;
+            chaseMusic.playOnAwake = false;
+            chaseMusic.volume = 0f;
+            chaseMusic.Stop();
+        }
+        else
+        {
+            Debug.LogError("GhostAI: ไม่พบ AudioSource!");
+        }
+
         nextWanderTime = Time.time + 1f;
     }
 
     void Update()
     {
+        // อัปเดตเสียงตามระยะห่าง
+        UpdateChaseMusic();
+
         if (player == null || agent == null)
             return;
 
@@ -142,7 +178,6 @@ public class GhostAI : MonoBehaviour
     {
         agent.isStopped = false;
 
-        // ถ้ายังเดินไม่ถึงจุดหมาย ให้เดินต่อ
         if (agent.pathPending)
         {
             SetRunning(true);
@@ -158,7 +193,6 @@ public class GhostAI : MonoBehaviour
 
         SetRunning(false);
 
-        // รอก่อนสุ่มจุดใหม่
         if (Time.time < nextWanderTime)
             return;
 
@@ -239,6 +273,49 @@ public class GhostAI : MonoBehaviour
 
             if (playerHealth != null)
                 playerHealth.TakeDamage(damage);
+        }
+    }
+
+    // ระบบเสียงตามระยะห่าง
+    void UpdateChaseMusic()
+    {
+        if (chaseMusic == null || player == null)
+            return;
+
+        float distance = Vector3.Distance(
+            transform.position,
+            player.position
+        );
+
+        // คำนวณระดับเสียงตามระยะ
+        float proximity = 1f - Mathf.InverseLerp(
+            musicFullVolumeDistance,
+            musicStartDistance,
+            distance
+        );
+
+        float targetVolume = proximity * maxMusicVolume;
+
+        // เริ่มเล่นเมื่อผู้เล่นเข้าใกล้
+        if (targetVolume > 0f && !chaseMusic.isPlaying)
+        {
+            chaseMusic.Play();
+        }
+
+        // ค่อย ๆ เพิ่มหรือลดเสียง
+        chaseMusic.volume = Mathf.MoveTowards(
+            chaseMusic.volume,
+            targetVolume,
+            fadeSpeed * Time.deltaTime
+        );
+
+        // หยุดเพลงเมื่อเสียงลดลงจนหมด
+        if (targetVolume <= 0f && chaseMusic.volume <= 0.001f)
+        {
+            chaseMusic.volume = 0f;
+
+            if (chaseMusic.isPlaying)
+                chaseMusic.Stop();
         }
     }
 
