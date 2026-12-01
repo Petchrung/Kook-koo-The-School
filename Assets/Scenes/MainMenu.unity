@@ -692,9 +692,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 217775604}
+      - m_Target: {fileID: 217775601}
         m_TargetAssemblyTypeName: TutorialUI, Assembly-CSharp
-        m_MethodName: Back
+        m_MethodName: 
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -927,8 +927,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 217775604}
-        m_TargetAssemblyTypeName: TutorialUI, Assembly-CSharp
+      - m_Target: {fileID: 217775602}
+        m_TargetAssemblyTypeName: KookKoo.UI.MainMenuUI, Assembly-CSharp
         m_MethodName: StartGame
         m_Mode: 1
         m_Arguments:
