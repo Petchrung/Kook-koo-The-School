@@ -48,38 +48,21 @@ public class QuestHUD : MonoBehaviour
                 if (questRowsRoot != null)
                     questRowsRoot.SetActive(true);
 
-                firstObjectiveText.text =
-                    "Collect Shaman Card Fragments";
+                if (firstObjectiveText != null)
+                    firstObjectiveText.text =
+                        "Collect Shaman Card Fragments";
 
-                firstStatusText.text =
-                    questManager.CardFragments + " / " +
-                    questManager.RequiredCardFragments;
+                if (firstStatusText != null)
+                    firstStatusText.text =
+                        questManager.CardFragments + " / " +
+                        questManager.RequiredCardFragments;
 
-                secondObjectiveText.text = "Find the Key";
+                if (secondObjectiveText != null)
+                    secondObjectiveText.text = "Find the Key";
 
-                secondStatusText.text =
-                    questManager.HasKey ? "Found" : "Not Found";
-
-                break;
-
-            case QuestManager.QuestStage.ReachExitAndCall:
-
-                if (questRowsRoot != null)
-                    questRowsRoot.SetActive(true);
-
-                firstObjectiveText.text = "Reach the Exit";
-
-                firstStatusText.text =
-                    questManager.HasReachedExit
-                        ? "Completed"
-                        : "In Progress";
-
-                secondObjectiveText.text = "Call the Shaman";
-
-                secondStatusText.text =
-                    questManager.HasCalledShaman
-                        ? "Completed"
-                        : "Find the telephone";
+                if (secondStatusText != null)
+                    secondStatusText.text =
+                        questManager.HasKey ? "Found" : "Not Found";
 
                 break;
 
@@ -87,6 +70,27 @@ public class QuestHUD : MonoBehaviour
 
                 if (questRowsRoot != null)
                     questRowsRoot.SetActive(false);
+
+                break;
+
+            default:
+
+                // Exit and Shaman objective
+
+                if (questRowsRoot != null)
+                    questRowsRoot.SetActive(true);
+
+                if (firstObjectiveText != null)
+                    firstObjectiveText.text = "Reach the Exit";
+
+                if (firstStatusText != null)
+                    firstStatusText.text = "In Progress";
+
+                if (secondObjectiveText != null)
+                    secondObjectiveText.text = "Call the Shaman";
+
+                if (secondStatusText != null)
+                    secondStatusText.text = "Find the telephone";
 
                 break;
         }
