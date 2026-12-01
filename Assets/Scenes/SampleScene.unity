@@ -570123,7 +570123,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a6f048fa390065648b8f169eadb99374, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::QuestManager
-  requiredCardFragments: 1
+  requiredCardFragments: 3
   onEndingRequested:
     m_PersistentCalls:
       m_Calls:
