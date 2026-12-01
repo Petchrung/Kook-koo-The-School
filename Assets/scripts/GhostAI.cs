@@ -10,7 +10,9 @@ public class GhostAI : MonoBehaviour
     public float catchDistance = 1.5f;
 
     [Header("Movement")]
-    public float moveSpeed = 4f;
+    public float moveSpeed = 3.5f;
+    public float wanderRadius = 10f;
+    public float wanderInterval = 4f;
 
     [Header("Attack")]
     public int damage = 1;
@@ -20,19 +22,14 @@ public class GhostAI : MonoBehaviour
     public Animator animator;
     public string runParameter = "IsRunning";
 
-    [Header("Skill Check")]
-    [SerializeField] private SkillCheckManager skillCheckManager;
-    [SerializeField] private float escapeSafeTime = 3f;
-
     private NavMeshAgent agent;
     private Transform player;
     private PlayerHealth playerHealth;
 
     private bool isChasing = false;
-    private bool isSkillChecking = false;
 
     private float nextAttackTime = 0f;
-    private float safeUntil = 0f;
+    private float nextWanderTime = 0f;
 
     void Start()
     {
@@ -47,28 +44,14 @@ public class GhostAI : MonoBehaviour
         if (playerObject != null)
         {
             player = playerObject.transform;
+
             playerHealth =
                 playerObject.GetComponent<PlayerHealth>();
         }
 
-        if (agent != null)
-            agent.speed = moveSpeed;
+        agent.speed = moveSpeed;
 
-        // ค้นหา SkillCheckManager หากยังไม่ได้ลากใน Inspector
-        if (skillCheckManager == null)
-            skillCheckManager = SkillCheckManager.Instance;
-
-        // รับผล SUCCESS / FAILED
-        if (skillCheckManager != null)
-        {
-            skillCheckManager.OnFinished += OnSkillCheckFinished;
-        }
-        else
-        {
-            Debug.LogWarning(
-                "GhostAI: SkillCheckManager not found."
-            );
-        }
+        Wander();
     }
 
     void Update()
@@ -79,37 +62,22 @@ public class GhostAI : MonoBehaviour
         if (!agent.isOnNavMesh)
             return;
 
-        // ระหว่าง Skill Check ให้ผีหยุด
-        if (isSkillChecking)
-        {
-            agent.isStopped = true;
-            SetRunning(false);
-            return;
-        }
-
-        // เวลาปลอดภัยหลังผ่าน Skill Check
-        if (Time.time < safeUntil)
-        {
-            agent.isStopped = true;
-            SetRunning(false);
-            return;
-        }
-
         float distance = Vector3.Distance(
             transform.position,
             player.position
         );
 
         // ตรวจจับผู้เล่น
-        if (distance <= detectionRange)
+        if (!isChasing && distance <= detectionRange)
         {
             isChasing = true;
         }
 
-        // หยุดไล่เมื่อผู้เล่นหนีไกล
-        if (distance >= loseRange)
+        // ผู้เล่นหนีออกนอกระยะ
+        if (isChasing && distance >= loseRange)
         {
             isChasing = false;
+            nextWanderTime = 0f;
         }
 
         if (isChasing)
@@ -118,11 +86,11 @@ public class GhostAI : MonoBehaviour
         }
         else
         {
-            agent.isStopped = true;
-            SetRunning(false);
+            RandomWalk();
         }
     }
 
+    // ไล่ตามผู้เล่น
     void ChasePlayer(float distance)
     {
         if (distance > catchDistance)
@@ -135,90 +103,83 @@ public class GhostAI : MonoBehaviour
         }
         else
         {
-            // ผีจับผู้เล่นได้
             agent.isStopped = true;
+
             SetRunning(false);
 
             AttackPlayer();
         }
     }
 
+    // เดินสุ่ม
+    void RandomWalk()
+    {
+        agent.isStopped = false;
+
+        // ถ้าถึงจุดหมายแล้ว หรือหมดเวลา ให้สุ่มจุดใหม่
+        if (!agent.pathPending &&
+            (!agent.hasPath ||
+             agent.remainingDistance <= 0.5f ||
+             Time.time >= nextWanderTime))
+        {
+            Wander();
+        }
+
+        SetRunning(agent.velocity.sqrMagnitude > 0.1f);
+    }
+
+    // เลือกตำแหน่งเดินใหม่
+    void Wander()
+    {
+        nextWanderTime = Time.time + wanderInterval;
+
+        for (int i = 0; i < 10; i++)
+        {
+            Vector3 randomDirection =
+                Random.insideUnitSphere * wanderRadius;
+
+            randomDirection += transform.position;
+
+            NavMeshHit hit;
+
+            if (NavMesh.SamplePosition(
+                randomDirection,
+                out hit,
+                wanderRadius,
+                NavMesh.AllAreas))
+            {
+                agent.isStopped = false;
+
+                agent.SetDestination(hit.position);
+
+                return;
+            }
+        }
+
+        // ถ้าหาจุดเดินไม่ได้ ให้ลองใหม่ภายหลัง
+        nextWanderTime = Time.time + 2f;
+    }
+
+    // โจมตีผู้เล่น
     void AttackPlayer()
     {
-        if (isSkillChecking || Time.time < safeUntil)
-            return;
-
         if (Time.time < nextAttackTime)
             return;
 
-        if (skillCheckManager == null)
+        nextAttackTime = Time.time + attackCooldown;
+
+        if (playerHealth != null)
         {
-            Debug.LogWarning(
-                "GhostAI: SkillCheckManager not assigned."
-            );
-            return;
-        }
-
-        isSkillChecking = true;
-
-        agent.isStopped = true;
-        SetRunning(false);
-
-        Debug.Log("Ghost caught player! Starting Skill Check.");
-
-        // เปิด Skill Check แทนการลดเลือดทันที
-        skillCheckManager.StartSkillCheck();
-    }
-
-    void OnSkillCheckFinished(bool success)
-    {
-        if (!isSkillChecking)
-            return;
-
-        isSkillChecking = false;
-
-        if (success)
-        {
-            Debug.Log("SKILL CHECK SUCCESS!");
-
-            // ให้ผู้เล่นมีเวลาหนี
-            safeUntil = Time.time + escapeSafeTime;
-            isChasing = false;
-
-            if (agent != null && agent.isOnNavMesh)
-            {
-                agent.isStopped = true;
-                agent.ResetPath();
-            }
-        }
-        else
-        {
-            Debug.Log("SKILL CHECK FAILED!");
-
-            nextAttackTime = Time.time + attackCooldown;
-
-            // ลดเลือดตามระบบเดิมของเพื่อน
-            if (playerHealth != null)
-            {
-                playerHealth.TakeDamage(damage);
-            }
+            playerHealth.TakeDamage(damage);
         }
     }
 
+    // ควบคุม Animation
     void SetRunning(bool running)
     {
         if (animator != null)
         {
             animator.SetBool(runParameter, running);
-        }
-    }
-
-    void OnDestroy()
-    {
-        // ยกเลิก Event เพื่อป้องกันการเรียกซ้ำ
-        if (skillCheckManager != null)
-        {
-            skillCheckManager.OnFinished -= OnSkillCheckFinished;
         }
     }
 }
