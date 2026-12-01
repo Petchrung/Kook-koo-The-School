@@ -179,9 +179,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 31c62d7132248a04f88c2b3bf4bcf994, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TutorialUI
-  mainMenuPanel: {fileID: 858144538}
-  tutorialPanel: {fileID: 367571866}
-  gameplaySceneName: SampleScene
 --- !u!1 &245001603
 GameObject:
   m_ObjectHideFlags: 0
@@ -558,9 +555,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 217775604}
+      - m_Target: {fileID: 217775601}
         m_TargetAssemblyTypeName: TutorialUI, Assembly-CSharp
-        m_MethodName: Back
+        m_MethodName: 
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -690,8 +687,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 217775604}
-        m_TargetAssemblyTypeName: TutorialUI, Assembly-CSharp
+      - m_Target: {fileID: 217775602}
+        m_TargetAssemblyTypeName: KookKoo.UI.MainMenuUI, Assembly-CSharp
         m_MethodName: StartGame
         m_Mode: 1
         m_Arguments:
