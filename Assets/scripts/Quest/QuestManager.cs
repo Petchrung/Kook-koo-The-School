@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -15,7 +14,7 @@ public class QuestManager : MonoBehaviour
     }
 
     [Header("Quest Settings")]
-    [SerializeField] private int requiredCardFragments = 5;
+    [SerializeField, Min(1)] private int requiredCardFragments = 5;
 
     [Header("Ending Event")]
     public UnityEvent onEndingRequested;
@@ -23,10 +22,8 @@ public class QuestManager : MonoBehaviour
     public event Action OnProgressChanged;
 
     public QuestStage CurrentStage { get; private set; }
-
     public int CardFragments { get; private set; }
-    public int RequiredCardFragments => requiredCardFragments;
-
+    public int RequiredCardFragments => Mathf.Max(1, requiredCardFragments);
     public bool HasKey { get; private set; }
     public bool HasReachedExit { get; private set; }
     public bool HasCalledShaman { get; private set; }
@@ -43,61 +40,69 @@ public class QuestManager : MonoBehaviour
         ResetQuests();
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
     public void ResetQuests()
     {
         CurrentStage = QuestStage.CollectItems;
-
         CardFragments = 0;
         HasKey = false;
         HasReachedExit = false;
         HasCalledShaman = false;
-
         NotifyChanged();
     }
 
-    // เมื่อผู้เล่นเก็บไอเทม
+    // Called after holding E to successfully collect an item.
     public void ReportItemCollected(string itemId)
     {
         if (CurrentStage != QuestStage.CollectItems)
             return;
 
-        if (itemId == "ShamanCard")
+        bool changed = false;
+
+        if (itemId == "ShamanCard" && CardFragments < RequiredCardFragments)
         {
-            CardFragments = Mathf.Min(
-                CardFragments + 1,
-                requiredCardFragments
-            );
+            CardFragments++;
+            changed = true;
         }
-        else if (itemId == "Key")
+        else if (itemId == "Key" && !HasKey)
         {
             HasKey = true;
+            changed = true;
         }
 
-        if (CardFragments >= requiredCardFragments && HasKey)
+        if (!changed)
+            return;
+
+        // Stage 2 starts only after BOTH stage 1 quests are completed.
+        if (CardFragments >= RequiredCardFragments && HasKey)
         {
             CurrentStage = QuestStage.ReachExitAndCall;
+            Debug.Log("Quest stage 2 unlocked: Reach the Exit + Call the Shaman");
         }
 
         NotifyChanged();
     }
 
-    // เมื่อผู้เล่นถึงทางออก
+    // Called by the exit area's trigger.
     public void ReportExitReached()
     {
-        if (CurrentStage != QuestStage.ReachExitAndCall)
+        if (CurrentStage != QuestStage.ReachExitAndCall || HasReachedExit)
             return;
 
         HasReachedExit = true;
         CheckFinalQuests();
     }
 
-    // เมื่อผู้เล่นโทรหาหมอผี
+    // Called AFTER the player finishes interacting with the phone.
     public void ReportShamanCalled()
     {
-        if (CurrentStage != QuestStage.ReachExitAndCall)
-            return;
-
-        if (!HasReachedExit)
+        if (CurrentStage != QuestStage.ReachExitAndCall ||
+            !HasReachedExit || HasCalledShaman)
             return;
 
         HasCalledShaman = true;
@@ -106,19 +111,17 @@ public class QuestManager : MonoBehaviour
 
     private void CheckFinalQuests()
     {
-        NotifyChanged();
-
         if (HasReachedExit && HasCalledShaman)
         {
             CurrentStage = QuestStage.Finished;
-
             NotifyChanged();
-
-            Debug.Log("ALL QUESTS COMPLETED!");
-
-            // เรียก Ending ก่อน
+            Debug.Log("ALL QUESTS COMPLETED - REQUEST ENDING");
+            // Ending controller must play Ending first, then Jump Scare.
             onEndingRequested?.Invoke();
+            return;
         }
+
+        NotifyChanged();
     }
 
     private void NotifyChanged()
@@ -126,34 +129,19 @@ public class QuestManager : MonoBehaviour
         OnProgressChanged?.Invoke();
     }
 
+    // Optional inspector testing (only during Play mode).
     [ContextMenu("TEST / Collect Shaman Card")]
-    public void TestCollectCard()
-    {
-        ReportItemCollected("ShamanCard");
-    }
+    private void TestCollectCard() => ReportItemCollected("ShamanCard");
 
     [ContextMenu("TEST / Collect Key")]
-    public void TestCollectKey()
-    {
-        ReportItemCollected("Key");
-    }
+    private void TestCollectKey() => ReportItemCollected("Key");
 
     [ContextMenu("TEST / Reach Exit")]
-    public void TestReachExit()
-    {
-        ReportExitReached();
-    }
+    private void TestReachExit() => ReportExitReached();
 
     [ContextMenu("TEST / Call Shaman")]
-    public void TestCallShaman()
-    {
-        ReportShamanCalled();
-    }
+    private void TestCallShaman() => ReportShamanCalled();
 
     [ContextMenu("TEST / Reset Quests")]
-    public void TestResetQuests()
-    {
-        ResetQuests();
-    }
-
+    private void TestResetQuests() => ResetQuests();
 }
